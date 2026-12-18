@@ -6,6 +6,7 @@ import Inventory from "./Inventory";
 import Contacts from "./Contacts";
 import Catalog from "./Catalog";
 import ThemeToggle from "../components/ThemeToggle";
+import { DeliveryTrack, LoadingDock } from "../components/Delivery";
 import UserManagement from "./UserManagement";
 import Overview, { Records } from "./Overview";
 import "./workspace.css";
@@ -140,6 +141,7 @@ export default function Workspace({ token, user, account, signOut, busy, error, 
             <button title="Sign out" aria-label="Sign out" onClick={signOut} disabled={busy}><LogOut size={19}/><span>Sign out</span></button>
         </nav>
         <div className="desk">
+            <DeliveryTrack/>
             <header>
                 <button aria-label="Toggle navigation" onClick={()=>matchMedia("(max-width: 800px)").matches ? setOpen(!open) : setCollapsed(!collapsed)}><Menu/></button>
                 <strong>{pages[page][0]}</strong>
@@ -152,6 +154,7 @@ export default function Workspace({ token, user, account, signOut, busy, error, 
                 {page==="account" ? account : <>
                     <div className="report-head heading">
                         <h1>{page==="dashboard"?"Overview":pages[page][0]}</h1>
+                        <LoadingDock/>
                         <button title="Refresh data" aria-label="Refresh data" onClick={()=>{setResult({});refresh();}}><RefreshCw size={18}/></button>
                     </div>
                     {result.page===page && result.problem ? <p role="alert">{result.problem}</p> :

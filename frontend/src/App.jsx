@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { Boxes, LogOut } from "lucide-react";
 import Login from "./features/Login";
 import Warehouse from "./components/Warehouse";
+import { ParcelRoute } from "./components/Delivery";
 import ThemeToggle from "./components/ThemeToggle";
 import { authRequest } from "./api/auth";
 import "bootstrap/dist/css/bootstrap-grid.min.css";
@@ -115,7 +116,7 @@ function App() {
             <aside>
                 <div className="brand d-flex align-items-center"><Boxes size={36}/>Mini ERP</div>
                 <Warehouse />
-                <p className="caption">Inventory, purchases and orders</p>
+                <p className="caption"><ParcelRoute/>Inventory, purchases and orders</p>
             </aside>
             <div className="panel d-flex align-items-center justify-content-center">
                 <Routes>
