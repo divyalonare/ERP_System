@@ -1,0 +1,18 @@
+﻿.contacts > .actions { margin-bottom:18px; }
+.contacts .contact-name { padding-left:0; text-decoration:underline; text-underline-offset:4px; }
+.contacts dialog { max-height:90dvh; overflow-wrap:anywhere; }
+.contacts dialog.contact-profile { width:min(940px,94vw); }
+.contacts dialog input.filter { height:auto; }
+.contacts textarea { width:100%; resize:vertical; }
+.contacts .balance { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    margin-top:20px; padding:14px; border:1px solid var(--line); border-radius:8px; }
+.contacts .balance strong { font-size:22px; }
+.contacts dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin:22px 0; gap:14px; }
+.contacts dt { font-size:12px; }
+.contacts dd { margin:4px 0 0; font-weight:700; white-space:pre-wrap; }
+.contacts .scroll { max-height:50vh; }
+.contacts .user-tabs button { padding-right:4px; }
+@media(max-width:540px) {
+    .contacts dialog { padding:18px; }
+    .contacts > .actions .primary { width:100%; }
+}

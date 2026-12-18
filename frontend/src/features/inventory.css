@@ -1,0 +1,16 @@
+﻿.stock > .actions { margin-bottom:16px; }
+.stock dialog { width:min(620px,94vw); max-height:92dvh; overflow-wrap:anywhere; }
+.stock .stock-pair,.stock .stock-line { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.stock .stock-line { grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; }
+.stock-line button { align-self:start; margin-top:50px; }
+.stock dialog select,.stock dialog .filter { display:block; max-width:none; width:100%; margin-top:6px; height:auto; min-height:42px; }
+.stock dialog textarea { resize:vertical; }
+.stock dialog form > .primary,.stock dialog .actions { margin-top:22px; }
+.stock .stock-add { display:flex; gap:6px; align-items:center; font-weight:700; margin-top:14px; }
+.stock .scroll { max-height:60vh; }
+@media(max-width:540px) {
+    .stock dialog { padding:16px; }
+    .stock .stock-pair,.stock .stock-line { grid-template-columns:minmax(0,1fr); gap:0; }
+    .stock-line button { margin:10px 0 0 auto; }
+    .stock > .actions button,.stock > .actions select { width:100%; }
+}

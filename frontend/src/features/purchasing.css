@@ -1,0 +1,35 @@
+﻿.purchasing > .actions { margin-bottom:16px; }
+.purchasing.payments dialog { width:min(510px,95vw); }
+.payment-receipt dt { flex-shrink:0; }
+.payment-receipt dd { margin-left:12px; text-align:right; }
+.purchasing:not(.warehouse-form,.payments) dialog { width:min(1020px,95vw); }
+.purchasing dialog { max-height:93dvh; overflow-wrap:anywhere; }
+.purchasing dialog .filter,.purchasing dialog select { display:block; width:100%; height:42px; max-width:none; min-width:0; margin-top:6px; }
+.purchasing dialog textarea.filter { height:80px; }
+.purchasing dialog .actions,.purchasing form > .primary { margin-top:20px; }
+.po-grid,.po-line { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+.po-line { grid-template-columns:minmax(180px,2fr) repeat(4,minmax(80px,1fr)) auto auto; align-items:end; border-top:1px solid var(--line); margin-top:20px; }
+.po-line label { font-size:13px; }
+.po-line strong,.po-line button { padding-bottom:10px; }
+.po-add { display:flex; align-items:center; gap:6px; padding:15px 0; font-weight:750; }
+.po-totals { width:min(100%,330px); margin:20px 0 16px auto; }
+.po-totals div { display:flex; justify-content:space-between; padding:4px 0; }
+.po-totals div:last-child { font-weight:800; border-top:1px solid var(--line); font-size:17px; }
+@media(max-width:900px) {
+    .po-line { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .po-line label:first-child { grid-column:1/-1; }
+    .po-line strong,.po-line button { margin-top:12px; }
+}
+@media(max-width:560px) {
+    .po-grid { grid-template-columns:1fr; }
+    .purchasing dialog { padding:16px; }
+}
+@media print {
+    body:has(.purchasing dialog[open]) { visibility:hidden; }
+    .workspace .purchasing dialog[open] { visibility:visible; position:absolute; inset:0 auto auto 0; margin:0; width:100%; max-width:none; max-height:none; border:none; padding:0; color:black; background:white; overflow:visible; }
+    .purchasing dialog::backdrop { background:transparent; }
+    .purchasing dialog button,.purchasing dialog .actions,.purchasing dialog .problem { display:none; }
+    .purchasing dialog .scroll { overflow:visible; }
+    .purchasing dialog table { font-size:10pt; white-space:normal; }
+    .purchasing dialog tr,.po-totals { break-inside:avoid; }
+}

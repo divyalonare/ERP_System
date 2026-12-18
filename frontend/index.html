@@ -9,6 +9,13 @@
     />
 
     <title>Mini ERP</title>
+    <script>
+        try {
+            if (localStorage.getItem("mini-erp-theme") === "dark") {
+                document.documentElement.dataset.theme = "dark";
+            }
+        } catch {}
+    </script>
 </head>
 
 <body>

@@ -1,0 +1,23 @@
+﻿.admin .user-tabs,.admin .actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.admin .user-tabs { margin-bottom:20px; gap:clamp(5px,2vw,26px); border-bottom:1px solid var(--line); }
+.admin .user-tabs button { padding:10px 0; border-bottom:3px solid transparent; font-size:clamp(12px,2vw,15px); }
+.admin .user-tabs [aria-pressed=true] { border-color:var(--teal); font-weight:800; }
+.admin .primary { min-height:42px; width:auto; margin:0 0 0 auto; padding:0 18px; }
+.admin .actions .filter { flex:1 1 210px; }
+.admin select { padding:10px; }
+.admin small { display:block; font-size:13px; font-weight:500; margin-top:4px; }
+.admin td button { padding:8px; font-weight:700; }
+.admin td button:hover { text-decoration:underline; }
+.admin td svg { vertical-align:middle; }
+.admin form { width:100%; }
+.admin dialog { background:var(--cream); border:1px solid var(--navy); color:var(--navy); border-radius:15px; width:min(470px,94vw); padding:26px; }
+.admin dialog::backdrop { background:var(--navy); opacity:.65; }
+.admin dialog label { display:block; margin-top:14px; }
+.admin dialog .filter { display:block; max-width:none; margin-top:6px; }
+.admin fieldset { margin:18px 0; padding:0; border:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(181px,1fr)); gap:12px; }
+.admin legend { font-weight:800; margin-bottom:12px; }
+.admin fieldset label { display:flex; gap:9px; align-items:center; margin:0; font-size:14px; font-weight:600; }
+.admin input[type=checkbox] { width:17px; height:17px; accent-color:var(--navy); }
+.admin input[type=checkbox]:focus-visible { outline:2px solid var(--teal); }
+.admin dialog .actions { margin-top:24px; }
+.admin [role=status] { border-left:4px solid var(--teal); padding-left:12px; }
