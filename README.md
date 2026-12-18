@@ -4,6 +4,8 @@ Inventory, purchase and order management with React, Express and PostgreSQL.
 
 ## Interface
 
+![Sign-in screen](screenshots/login.png)
+
 ![Mini ERP administrator dashboard with order trends and warehouse stock](screenshots/dashboard.png)
 
 The administrator dashboard compares sales and purchases over 3, 6 or 12 months. Select a detailed report to review products, inventory movements or outstanding balances. The available pages depend on the signed-in user's permissions.
@@ -11,9 +13,7 @@ The administrator dashboard compares sales and purchases over 3, 6 or 12 months.
 ![Low stock and searchable top-selling products report](screenshots/reports.png)
 
 <details>
-<summary>Sign-in and inventory screens</summary>
-
-![Sign-in screen](screenshots/login.png)
+<summary>Inventory screen</summary>
 
 ![Warehouse inventory with available and reserved quantities](screenshots/inventory.png)
 
