@@ -2,6 +2,8 @@
 
 Inventory, purchase and order management with React, Express and PostgreSQL.
 
+[Interface](#interface) · [Architecture](#architecture) · [Setup](#local-database-setup) · [Roles](#default-roles) · [Demo](#walkthrough) · [API](#authentication-api) · [Tests](#verification)
+
 ## Interface
 
 ![Sign-in screen](screenshots/login.png)
@@ -34,6 +36,27 @@ React Router selects the workspace page. React uses Fetch to call Express with a
 | Monitoring | Charts, searchable reports, alerts and daily payment reminders |
 
 Use **Download PDF** on a purchase order or issued invoice to generate a PDF locally with jsPDF. **Print / Save PDF** opens the browser print dialog and is recommended for names outside the built-in PDF font character set.
+
+### How a request travels through the application
+
+```mermaid
+flowchart LR
+    A[React workspace] -->|Fetch + bearer token| B[Express middleware]
+    B -->|Session and permission checks| C[Module routes]
+    C -->|Parameterized SQL via pg| D[(PostgreSQL)]
+    D -->|Balances and records| C
+    C -->|JSON response| A
+```
+
+| Location | Responsibility |
+| --- | --- |
+| `frontend/src/App.jsx` | Sign-in, session restoration and routing |
+| `frontend/src/features/Workspace.jsx` | Navigation, permission-aware screens and notification refresh |
+| `backend/src/server.js` | Express configuration, API routes and health check |
+| `backend/src/middleware/` | Authentication and permission enforcement |
+| `backend/src/modules/` | Business rules, validation, queries and transactions |
+| `database/migrations/` | Tables, constraints, indexes, balance views and stock triggers |
+| `database/seeds/` | Default access grants, units and optional sample transactions |
 
 ## Local database setup
 
@@ -89,7 +112,43 @@ The script hashes the password with bcrypt. The API checks current role permissi
 
 Start the backend with `npm run dev` from backend. In a second terminal run `npm ci` and `npm run dev` from frontend. Open http://localhost:5173. GET /api/health on port 5000 checks database connectivity.
 
+## Default roles
+
+| Role | Main responsibilities |
+| --- | --- |
+| Admin | Manage users, permissions, products and contacts. Approve purchases and transfers. Review all reports. |
+| Inventory Manager | Maintain products and warehouses, adjust stock and process transfers. |
+| Purchase Manager | Manage suppliers, create purchase orders, receive goods and record supplier payments and returns. |
+| Sales Executive | Manage customers, create and ship sales orders, issue invoices and record customer payments and returns. |
+
+Create the operational accounts under **User management** after signing in as Admin. A user can have multiple roles. Permission changes affect everyone assigned to that role.
+
+## Walkthrough
+
+Use a development database for this exercise. These steps create persistent records. For a read-only review, load the optional demo data and inspect the existing orders instead.
+
+1. As Inventory Manager, create a warehouse and an active product with a unique SKU, category and unit. Start with zero stock.
+2. As Purchase Manager, create a supplier and submit a purchase order for 10 units. Have Admin approve it.
+3. As Purchase Manager, receive six units and then four more under separate receipt references. Check that the first receipt leaves the order partially received.
+4. As Sales Executive, create a customer and confirm an order for four units from the same warehouse. Ship two units, then ship the remaining two under a different reference.
+5. Generate the invoice. With a selling price of INR 100 per unit and zero discounts and taxes, the total is INR 400. Record a payment of INR 150 and verify that INR 250 remains outstanding.
+6. Open **Inventory** to inspect the movements. Open **Dashboard** to compare the customer balance with the outstanding report.
+
+| Event | On hand | Reserved | Available |
+| --- | ---: | ---: | ---: |
+| First receipt | 6 | 0 | 6 |
+| Final receipt | 10 | 0 | 10 |
+| Confirmation | 10 | 4 | 6 |
+| First shipment | 8 | 2 | 6 |
+| Final shipment | 6 | 0 | 6 |
+
 ## Database conventions
+
+Each product and warehouse pair has its own inventory balance. Order headers link to a customer or supplier and a warehouse. Order items link products to the header. Receipt and shipment items reference individual order lines so the database can track partial fulfilment.
+
+- **Available stock** = on hand − reserved.
+- **Line total** = round(quantity × unit price, 2) − discount + tax. Discounts and taxes are amounts for the entire line.
+- **Outstanding balance** = max(order total − payments − credits, 0).
 
 - Each order uses one warehouse. Prices, tax and discount amounts are captured per line. Monetary values use two decimal places and quantities use three.
 - Accept purchase receipts against approved orders. Confirming sales reserves stock. Shipment lines deduct physical and reserved quantities. Cancelling releases the unshipped remainder.
@@ -99,7 +158,7 @@ Start the backend with `npm run dev` from backend. In a second terminal run `npm
 
 ## Authentication API
 
-Set JWT_SECRET to a private random value in backend/.env and JWT_EXPIRES_IN to 1h. Generate a secret locally with node -e "console.log(require('node:crypto').randomBytes(64).toString('hex'))". Run npm run db:setup before starting the backend.
+The default API origin is `http://localhost:5000`. In Postman, send a JSON body to `POST /api/auth/login` with the email and password created during setup. Select **Authorization → Bearer Token** for protected requests and paste the returned `token`. Verify the account with `GET /api/auth/me` before testing a workflow. Keep passwords and tokens out of shared collections.
 
 | Method | Path | Request | Success |
 |---|---|---|---|
@@ -108,6 +167,16 @@ Set JWT_SECRET to a private random value in backend/.env and JWT_EXPIRES_IN to 1
 | POST | /api/auth/logout | Authorization header with Bearer token | 200 and current session revoked |
 
 Invalid login input returns 400. Invalid credentials, inactive accounts and invalid sessions return 401. From backend run node --env-file=.env --test tests/auth.test.js for the isolated authentication workflow.
+
+### Common API errors
+
+| Status | What to check |
+| --- | --- |
+| 400 | Required fields, valid dates, quantities and amount precision |
+| 401 | Missing, expired or revoked token. Sign in again. |
+| 403 | The current account lacks the permission required for this operation. |
+| 404 | Verify the record ID and endpoint path. |
+| 409 | Refresh the order or stock balance and check for a duplicate reference before retrying. |
 
 ## Dashboard and records
 
@@ -291,3 +360,25 @@ The 3, 6 and 12 month selector changes the order value chart only. Monthly figur
 Apply migration 017 with npm run db:setup from backend. GET /api/notifications returns the signed-in user's inbox. GET /api/notifications/unread returns the unread count. PATCH /api/notifications/:id/read marks one alert as read. PATCH /api/notifications/read marks all current alerts as read. Both return 204 on success.
 
 The bell and inbox refresh on navigation, when the tab becomes visible and every minute while visible. Payment reminders come from live outstanding orders. Each customer or supplier order appears once for users with the corresponding payment permission or payments.read. Acknowledgement lasts until the next database calendar day. Settled balances disappear on refresh. Reminders are in-app only.
+
+## Verification
+
+After installing dependencies and applying migrations, run these commands from the project root in PowerShell. Use a development database. The tests roll back their records, but PostgreSQL sequence numbers can still advance.
+
+```powershell
+Set-Location backend
+npm.cmd run db:test
+node --env-file=.env --test tests/*.test.js
+Set-Location ../frontend
+npm.cmd run build
+Set-Location ..
+```
+
+The database checks run migrations, seeds and SQL workflows in a temporary schema. The backend suite exercises authenticated routes, permissions, order transitions, inventory changes and settlements. The frontend build checks that Vite can compile the application. Use the walkthrough above to verify browser behaviour.
+
+### Troubleshooting
+
+- **Database unavailable** — Check the PostgreSQL service, database name and credentials in `backend/.env`. Restart the backend after changing environment values.
+- **Missing dev script** — Run the command inside `frontend` or `backend`. Each directory has its own package scripts.
+- **Browser cannot reach the API** — Open `http://localhost:5000/api/health` and verify the frontend is running at `http://localhost:5173`, the allowed browser origin.
+- **Missing action button** — Check assigned roles under My account and confirm the order is in a state that allows the action.
