@@ -2,7 +2,15 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const bcrypt = require("bcryptjs");
-const pool = require("../src/config/db");
+const { Pool } = require("pg");
+const defaultPool = require("../src/config/db");
+
+const pool = process.env.DATABASE_URL_UNPOOLED
+    ? new Pool({
+        connectionString: process.env.DATABASE_URL_UNPOOLED,
+        ssl: { rejectUnauthorized: true }
+    })
+    : defaultPool;
 
 const action = process.argv[2];
 const root = path.resolve(__dirname, "../../database");

@@ -2,6 +2,8 @@
 
 Inventory, purchase and order management with React, Express and PostgreSQL.
 
+[Open Mini ERP](https://mini-erp-frontend-pink.vercel.app) · [API health](https://mini-erp-backend-zeta.vercel.app/api/health)
+
 [Interface](#interface) · [Architecture](#architecture) · [Setup](#local-database-setup) · [Roles](#default-roles) · [Demo](#walkthrough) · [API](#authentication-api) · [Tests](#verification)
 
 ## Interface
@@ -58,7 +60,21 @@ flowchart LR
 | `database/migrations/` | Tables, constraints, indexes, balance views and stock triggers |
 | `database/seeds/` | Default access grants, units and optional sample transactions |
 
+## Hosted deployment
+
+The React frontend and Express API run as separate Vercel projects. The API connects to PostgreSQL on Neon. Sign-in requires an ERP account.
+
+| Location | Configuration |
+| --- | --- |
+| Frontend project, root `frontend` | Set `VITE_API_URL` to the deployed backend origin followed by `/api` before building. |
+| Backend project, root `backend` | Set the pooled Neon `DATABASE_URL`, a private `JWT_SECRET`, `JWT_EXPIRES_IN=1h` and `CORS_ORIGIN` matching the frontend origin. |
+| Migration runner, local `backend/.env` | Set `DATABASE_URL_UNPOOLED` to the direct connection for the same Neon branch and database. |
+
+Run `npm run db:setup` from the backend directory to apply migrations and base seeds. This does not copy local business data. Use `npm run db:demo` only for a demonstration database. Keep connection strings and secrets out of Git and frontend variables.
+
 ## Local database setup
+
+For a local-only database, leave both Neon URL variables unset. They take precedence over the individual PostgreSQL settings below.
 
 Tested with PostgreSQL 18 and Node.js 24. Start PostgreSQL. In pgAdmin connect to the maintenance database and run `CREATE DATABASE mini_erp;` once if it does not already exist. Use a database owner account for setup. The migration runner needs permission to create tables, functions and triggers. The test command also needs permission to create a schema.
 
